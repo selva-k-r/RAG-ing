@@ -35,7 +35,7 @@ data_source:
       description: "Project tickets and requirements from Jira"
       
     - type: "azure_devops"
-      enabled: true
+      enabled: false  # Replaced by the Tuva Project sources below (no Azure DevOps access)
       azure_devops:
         organization: "${AZURE_DEVOPS_ORG}"
         project: "${AZURE_DEVOPS_PROJECT}"
@@ -102,6 +102,48 @@ data_source:
         batch_size: 50                # Files per batch (50 = ~3-5 min per batch)
         
       description: "Project files and documentation from Azure DevOps with commit history"
+
+    # ========================================================================
+    # THE TUVA PROJECT (open-source healthcare data model, Apache-2.0)
+    # Code: https://github.com/tuva-health/tuva-core
+    # Docs: https://thetuvaproject.com
+    # ========================================================================
+    - type: "git_repo"
+      enabled: true
+      description: "Tuva Project dbt code (core data model + data marts)"
+      git_repo:
+        url: "https://github.com/tuva-health/tuva-core.git"
+        ref: "v1.0.0"                     # Release that the docs site describes; use "main" for latest
+        local_path: "./sources/tuva-core"
+        name: "tuva-core"
+        # Plain files to embed as-is. Models, tests and macros come from the
+        # manifest (below), so we don't embed the raw .sql/.yml under models/.
+        include_paths:
+          - "README.md"
+          - "integration_tests/dbt_project.yml"   # Commented inventory of every Tuva dbt variable
+        include_file_types: [".md", ".yml"]
+        dbt:
+          enabled: true
+          # integration_tests is the runnable project: it installs tuva-core plus
+          # the data-mart packages (cms_hcc, quality_measures, ccsr, ...) at v1.0.0,
+          # so one manifest covers the core model AND the marts.
+          project_dir: "integration_tests"
+          profiles_dir: "integration_tests/profiles/duckdb"  # DuckDB profile; parse needs no warehouse
+          run_deps: true                  # Needs internet access to hub.getdbt.com and github.com
+          run_parse: true
+          seeds_dir: null                 # Tuva seed CSVs only hold headers; data is downloaded at `dbt seed`
+          project_macros_only: true       # Skip dbt core / adapter / dbt_utils macros
+
+    - type: "docs_site"
+      enabled: true
+      description: "Tuva Project documentation website"
+      docs_site:
+        sitemap_url: "https://thetuvaproject.com/sitemap.xml"
+        exclude_prefixes: ["/archive/"]   # Older versions; would contradict current docs
+        content_selector: "article"       # Docusaurus puts the page body in <article>
+        request_delay_seconds: 1.0
+        max_pages: 300
+        min_chars: 200
 
 chunking:
   strategy: "recursive"  # recursive | semantic
@@ -183,7 +225,7 @@ retrieval:
     
   # Medical domain optimizations  
   domain_specific:
-    medical_terms_boost: true
+    medical_terms_boost: false  # Was tuned for an older oncology use case; skews Tuva results
     ontology_codes_weight: 1.5      # Boost ICD-O, SNOMED-CT, MeSH codes
     
   # Filtering options

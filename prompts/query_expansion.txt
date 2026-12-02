@@ -13,10 +13,10 @@ ORIGINAL QUESTION:
 INSTRUCTIONS FOR QUERY VARIATIONS:
 
 Generate 9 alternative formulations that:
-- Use different terminology (e.g., "J1434 code" vs "J1434 drug" vs "J-code 1434" vs "drug code J1434")
+- Use different terminology (e.g., "HCC" vs "Hierarchical Condition Category" vs "CMS-HCC risk adjustment")
 - Rephrase question structure (interrogative vs declarative)
-- Add relevant context from domain knowledge (e.g., "emetic risk" → "nausea/vomiting risk classification")
-- Use both acronyms and full forms (e.g., "IP" vs "Inpatient" vs "IP qualification")
+- Add relevant context from domain knowledge (e.g., "ED visits" → "emergency department encounters")
+- Use both acronyms and full forms (e.g., "CCSR" vs "Clinical Classifications Software Refined")
 - Include domain-specific synonyms (e.g., "spend" vs "cost" vs "expenditure")
 - Vary specificity levels (more general and more specific versions)
 - Consider different user intents (lookup, definition, calculation, comparison)
@@ -24,8 +24,9 @@ Generate 9 alternative formulations that:
 PROJECT DETECTION:
 
 Analyze the question to determine which project it relates to:
-- Look for project-specific terms (e.g., "Anthem", "UPMC", "PopHealth")
-- Consider domain context (e.g., emetic risk classification might be in oncology modules)
+- Look for project or package names (e.g., "tuva", "cms_hcc", "quality_measures", "ccsr")
+- Consider domain context (e.g., risk scores live in the CMS HCC data mart)
+- Think in dbt terms too: models, tests, macros, sources, seeds, variables
 - If unclear, use "general" or the most likely project
 - Provide confidence score (0.0 to 1.0)
 
@@ -55,60 +56,41 @@ Required format:
 EXAMPLES:
 
 Example 1:
-Query: "Is J1434 available in qm2 emetic risk classification?"
+Query: "Which model has the CMS HCC risk score per patient?"
 Output:
 {{
   "variations": [
-    "Does J1434 exist in qm2 emetic risk classification system?",
-    "Is J-code 1434 part of the qm2 nausea classification?",
-    "J1434 drug code in qm2 emetic risk - is it classified?",
-    "Check if J1434 is included in quality measure 2 emetic risk levels",
-    "Does the qm2 emetic classification contain J1434?",
-    "Is medication code J1434 categorized in qm2 vomiting risk?",
-    "J1434 presence in qm2 emetogenic risk classification",
-    "Verify J1434 in qm2 chemotherapy-induced nausea risk",
-    "Does qm2 emetic risk stratification include J1434 code?"
+    "Which dbt model outputs CMS HCC risk scores for each patient?",
+    "Where are patient-level HCC risk scores stored?",
+    "Hierarchical Condition Category risk score model per member",
+    "cms_hcc patient risk scores table",
+    "Final model for CMS-HCC risk adjustment scores",
+    "Which table has the payment risk score for each enrollee?",
+    "Model that calculates blended and normalized HCC risk scores",
+    "CMS HCC data mart output with one row per person",
+    "Where can I find RAF or risk scores by patient in Tuva?"
   ],
-  "project": "anthem",
-  "confidence": 0.85
+  "project": "general",
+  "confidence": 0.8
 }}
 
 Example 2:
-Query: "Define IP qualification condition in Anthem"
+Query: "What tables make up the input layer?"
 Output:
 {{
   "variations": [
-    "What is the IP qualification condition in Anthem?",
-    "Anthem IP qualification criteria definition",
-    "Inpatient qualification conditions for Anthem",
-    "How is IP status qualified in Anthem system?",
-    "Define Anthem inpatient qualification logic",
-    "What determines IP qualification in Anthem?",
-    "Anthem IP eligibility conditions explained",
-    "Inpatient qualification rules in Anthem project",
-    "Criteria for IP qualification within Anthem"
+    "Which tables are part of the Tuva input layer?",
+    "List the input layer models in the Tuva Project",
+    "What data does the input layer expect?",
+    "Input layer schema for claims and clinical data",
+    "Which source tables must be mapped into the input layer?",
+    "Tuva input layer table definitions",
+    "What are the required input tables for Tuva?",
+    "Input layer data model overview",
+    "Tables a connector must populate for Tuva"
   ],
-  "project": "anthem",
-  "confidence": 0.98
+  "project": "general",
+  "confidence": 0.8
 }}
 
-Example 3:
-Query: "How is in-network and out-of-network spend identified?"
-Output:
-{{
-  "variations": [
-    "How are in-network and out-of-network costs identified?",
-    "What determines in-network versus out-of-network expenditure?",
-    "Logic for identifying network status of spending",
-    "How to classify spend as in-network or out-of-network?",
-    "In-network vs out-of-network cost identification method",
-    "What criteria identify network-based spending?",
-    "How is network spend classification determined?",
-    "Process for categorizing in-network and OON expenses",
-    "Network spend identification rules and logic"
-  ],
-  "project": "anthem",
-  "confidence": 0.70
-}}
-
-Remember: Generate diverse, relevant variations that capture different ways users might ask the same question. Focus on terminology, phrasing, and context that would appear in healthcare data documentation and code.
+Remember: Generate diverse, relevant variations that capture different ways users might ask the same question. Focus on terminology, phrasing, and context that would appear in healthcare data documentation and dbt code.

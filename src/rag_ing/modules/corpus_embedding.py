@@ -261,6 +261,10 @@ class CorpusEmbeddingModule:
                     docs = self._ingest_jira_enhanced(source)
                 elif source_type == 'azure_devops':
                     docs = self._ingest_azuredevops_enhanced(source)
+                elif source_type == 'git_repo':
+                    docs = self._ingest_git_repo_enhanced(source)
+                elif source_type == 'docs_site':
+                    docs = self._ingest_docs_site_enhanced(source)
                 else:
                     logger.warning(f" Unknown source type: {source_type}, skipping...")
                     continue
@@ -1034,6 +1038,11 @@ class CorpusEmbeddingModule:
                 document_id = metadata.get('source', metadata.get('filename', 'unknown'))
                 source_location = 'local'
                 source_branch = ''
+            elif doc_type in ('git_repo', 'docs_site'):
+                source_type = doc_type
+                document_id = metadata.get('source', 'unknown')
+                source_location = metadata.get('repository') or metadata.get('site') or ''
+                source_branch = metadata.get('branch', '')
             else:
                 # Skip unknown types
                 logger.debug(f"Skipping chunk with unknown type: {doc_type}")
@@ -1146,6 +1155,7 @@ class CorpusEmbeddingModule:
                 source_location=source_location,
                 source_branch=source_branch,
                 content=content,
+                content_hash=metadata.get('source_content_hash'),
                 chunk_count=chunk_count,
                 last_modified_date=metadata.get('last_modified_date'),
                 last_modified_by=metadata.get('last_modified_by'),
@@ -1643,11 +1653,110 @@ class CorpusEmbeddingModule:
             logger.debug(traceback.format_exc())
             return []
     
-    def _process_dbt_artifacts(self, documents: List[Document]) -> List[Document]:
+    @staticmethod
+    def _compose_dbt_content(parsed: Dict[str, Any]) -> str:
+        """Put the human-readable summary in front of the code."""
+        summary = (parsed.get('summary') or '').strip()
+        content = (parsed.get('content') or '').strip()
+        if summary and content:
+            return f"{summary}\n\nCode:\n{content}"
+        return summary or content
+    
+    def _apply_incremental_tracking(self, documents: List[Document], source_type: str) -> List[Document]:
+        """Skip documents whose content has not changed since the last ingestion.
+        
+        Each document gets ``source_content_hash`` (SHA-256 of its text). The
+        tracker compares it with the hash stored last time:
+        - new document          -> keep
+        - changed document      -> keep and mark ``needs_vector_cleanup`` so the
+                                   old vectors are deleted before the new ones are added
+        - unchanged document    -> skip (no re-embedding cost)
+        """
+        import hashlib
+        tracker = getattr(self, '_ingestion_tracker', None)
+        kept, skipped, updated = [], 0, 0
+        for doc in documents:
+            content_hash = hashlib.sha256(doc.page_content.encode('utf-8')).hexdigest()
+            doc.metadata['source_content_hash'] = content_hash
+            if tracker is None:
+                kept.append(doc)
+                continue
+            document_id = doc.metadata.get('source', '')
+            should_process, _reason = tracker.needs_processing(
+                source_type=source_type,
+                document_id=document_id,
+                content_hash=content_hash,
+            )
+            if not should_process:
+                skipped += 1
+                continue
+            if tracker.get_document_status(source_type, document_id) is not None:
+                doc.metadata['needs_vector_cleanup'] = True
+                updated += 1
+            kept.append(doc)
+        logger.info(f"   Incremental: {len(kept)} to embed ({updated} updated), {skipped} unchanged skipped")
+        return kept
+    
+    def _ingest_git_repo_enhanced(self, source_config: Dict[str, Any]) -> List[Document]:
+        """Ingest a Git repository, including dbt models/tests/macros from its manifest."""
+        from ..connectors.git_repo_connector import GitRepoConnector
+        from ..config.settings import GitRepoSourceConfig
+        
+        cfg = GitRepoSourceConfig.model_validate(source_config.get('git_repo', {}))
+        connector = GitRepoConnector(cfg)
+        result = connector.load_documents()
+        
+        docs = list(result.documents)
+        if result.dbt_artifacts:
+            dbt_cfg = cfg.dbt
+            dbt_docs = self._process_dbt_artifacts(
+                result.dbt_artifacts,
+                source_type='git_repo',
+                seeds_dir=dbt_cfg.seeds_dir if dbt_cfg else None,
+                project_macros_only=dbt_cfg.project_macros_only if dbt_cfg else True,
+                source_prefix=f"{connector.name}@{cfg.ref}",
+                extra_metadata={
+                    'repository': connector.name,
+                    'repository_url': cfg.url,
+                    'branch': cfg.ref,
+                    'commit': result.commit or '',
+                },
+            )
+            logger.info(f"[OK] DBT: Extracted {len(dbt_docs)} documents (models, tests, macros, seeds)")
+            docs.extend(dbt_docs)
+        
+        return self._apply_incremental_tracking(docs, 'git_repo')
+    
+    def _ingest_docs_site_enhanced(self, source_config: Dict[str, Any]) -> List[Document]:
+        """Ingest a documentation website from its sitemap."""
+        from ..connectors.docs_site_connector import DocsSiteConnector
+        from ..config.settings import DocsSiteSourceConfig
+        
+        cfg = DocsSiteSourceConfig.model_validate(source_config.get('docs_site', {}))
+        docs = DocsSiteConnector(cfg).load_documents()
+        return self._apply_incremental_tracking(docs, 'docs_site')
+    
+    def _process_dbt_artifacts(self, documents: List[Document],
+                               source_type: str = 'azure_devops',
+                               seeds_dir: Optional[str] = 'data',
+                               project_macros_only: bool = False,
+                               source_prefix: Optional[str] = None,
+                               extra_metadata: Optional[Dict[str, Any]] = None) -> List[Document]:
         """Detect and process DBT artifacts from fetched documents.
         
+        Works for any source: the file path is read from ``metadata['file_path']``
+        and falls back to ``metadata['source']`` (used by local files).
+        
         Args:
-            documents: List of raw documents fetched from Azure DevOps
+            documents: Raw documents that may include manifest.json and dbt_project.yml
+            source_type: Value written to the generated documents' source_type/type
+            seeds_dir: Folder name holding seed CSVs ('data' for Azure, 'seeds' for Tuva);
+                None disables seed extraction
+            project_macros_only: Drop dbt core/adapter/utility macros
+            source_prefix: If set, each generated document gets a unique
+                ``source`` of ``<prefix>::<dbt unique id>`` (enables per-document
+                change tracking); otherwise the legacy 'dbt_manifest'/'dbt_seed'
+            extra_metadata: Extra metadata merged into every generated document
             
         Returns:
             List of synthetic DBT documents (models, tests, macros, seeds)
@@ -1662,8 +1771,11 @@ class CorpusEmbeddingModule:
             dbt_files = {}
             csv_files = {}
             
+            seed_marker = f"/{seeds_dir.strip('/')}/" if seeds_dir else None
+            
             for doc in documents:
-                file_path = doc.metadata.get('file_path', '')
+                file_path = doc.metadata.get('file_path') or doc.metadata.get('source', '')
+                file_path = str(file_path).replace('\\', '/')
                 content = doc.page_content
                 
                 # Collect DBT artifact files
@@ -1677,7 +1789,7 @@ class CorpusEmbeddingModule:
                     dbt_files['dbt_project.yml'] = content
                 
                 # Collect seed CSV files
-                elif file_path.endswith('.csv') and '/data/' in file_path:
+                elif seed_marker and file_path.endswith('.csv') and seed_marker in f"/{file_path.lstrip('/')}":
                     # Extract seed name from path
                     csv_files[file_path] = content
             
@@ -1702,7 +1814,10 @@ class CorpusEmbeddingModule:
                 parser = DBTArtifactParser(temp_dir)
                 
                 # Step 5: Extract SQL documents (models, tests, macros)
-                sql_documents = parser.extract_sql_documents(include_compiled=True)
+                sql_documents = parser.extract_sql_documents(
+                    include_compiled=True,
+                    project_macros_only=project_macros_only
+                )
                 logger.info(f"   SQL documents: {len(sql_documents)}")
                 
                 # Step 6: Extract seed documents (CSV files)
@@ -1712,27 +1827,29 @@ class CorpusEmbeddingModule:
                 # Step 7: Convert to Langchain Document format
                 dbt_docs = []
                 
-                for sql_doc in sql_documents:
-                    doc = Document(
-                        page_content=sql_doc['content'],
-                        metadata={
-                            'source': 'dbt_manifest',
-                            'source_type': 'azure_devops',
-                            **sql_doc['metadata']
-                        }
-                    )
-                    dbt_docs.append(doc)
-                
-                for seed_doc in seed_documents:
-                    doc = Document(
-                        page_content=seed_doc['content'],
-                        metadata={
-                            'source': 'dbt_seed',
-                            'source_type': 'azure_devops',
-                            **seed_doc['metadata']
-                        }
-                    )
-                    dbt_docs.append(doc)
+                for kind, parsed_docs in (('dbt_manifest', sql_documents), ('dbt_seed', seed_documents)):
+                    for parsed in parsed_docs:
+                        meta = parsed['metadata']
+                        if source_prefix:
+                            doc_key = meta.get('dbt_unique_id') or meta.get('dbt_name') or meta.get('dbt_seed_name', '')
+                            source = f"{source_prefix}::{doc_key}"
+                        else:
+                            source = kind
+                        doc = Document(
+                            # Summary (name, description, columns, lineage) goes first so the
+                            # embedding captures what the object is for, not only its SQL.
+                            page_content=self._compose_dbt_content(parsed),
+                            metadata={
+                                **(extra_metadata or {}),
+                                'source': source,
+                                'source_type': source_type,
+                                **meta
+                            }
+                        )
+                        if source_prefix:
+                            doc.metadata['type'] = source_type
+                            doc.metadata['title'] = meta.get('dbt_name') or meta.get('dbt_seed_name') or doc_key
+                        dbt_docs.append(doc)
                 
                 return dbt_docs
                 

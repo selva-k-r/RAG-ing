@@ -8,6 +8,53 @@ import os
 from pathlib import Path
 
 
+class DbtParseConfig(BaseModel):
+    """How to build dbt artifacts (manifest.json) inside a cloned repository.
+
+    Many public dbt projects (e.g. the Tuva Project) do not commit
+    target/manifest.json, so we generate it locally with `dbt parse`, which
+    reads the project without connecting to a warehouse.
+    """
+
+    enabled: bool = True
+    project_dir: str = "."  # Folder (relative to repo root) that holds dbt_project.yml
+    profiles_dir: Optional[str] = None  # Relative to repo root; None = dbt default (~/.dbt)
+    run_deps: bool = True  # Run `dbt deps` before `dbt parse`
+    run_parse: bool = True  # Set False to reuse an existing target/manifest.json
+    dbt_executable: str = "dbt"
+    timeout_seconds: int = 900
+    seeds_dir: Optional[str] = None  # e.g. "seeds"; CSVs here become seed documents
+    project_macros_only: bool = True  # Skip dbt core/adapter/utility macros
+
+
+class GitRepoSourceConfig(BaseModel):
+    """A public (or credential-free) Git repository to ingest."""
+
+    url: str
+    ref: str = "main"  # Branch or tag, e.g. "v1.0.0"
+    local_path: str = "./sources/repo"
+    name: Optional[str] = None  # Label used in metadata; defaults to the repo name in the URL
+    include_paths: List[str] = Field(default_factory=list)  # Relative paths (files or folders)
+    exclude_paths: List[str] = Field(default_factory=list)
+    include_file_types: List[str] = Field(default_factory=lambda: [".md", ".yml", ".yaml", ".sql"])
+    max_file_size_kb: int = 512
+    dbt: Optional[DbtParseConfig] = None
+
+
+class DocsSiteSourceConfig(BaseModel):
+    """A public documentation website, crawled from its sitemap.xml."""
+
+    sitemap_url: str
+    include_prefixes: List[str] = Field(default_factory=list)  # URL path prefixes to keep ([] = all)
+    exclude_prefixes: List[str] = Field(default_factory=list)  # URL path prefixes to skip
+    content_selector: str = "article"  # CSS selector for the main page content
+    request_delay_seconds: float = 1.0  # Be polite to the site
+    timeout_seconds: int = 30
+    max_pages: Optional[int] = 500
+    min_chars: int = 200  # Pages with less text than this are skipped
+    user_agent: str = "rag-ing-docs-crawler/0.1"
+
+
 class DataSourceConfig(BaseModel):
     """Extended data source configuration supporting multiple sources simultaneously.
     

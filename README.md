@@ -1,6 +1,6 @@
 # RAG-ing: Document-Grounded RAG System
 
-A production-ready Retrieval-Augmented Generation (RAG) system for intelligent document search and question answering. Answers are **strictly grounded in your documents** with no hallucination. The current setup focuses on an Azure DevOps dbt project plus local files, with Azure OpenAI for embeddings and generation.
+A production-ready Retrieval-Augmented Generation (RAG) system for intelligent document search and question answering. Answers are **strictly grounded in your documents** with no hallucination. The current setup indexes [The Tuva Project](https://thetuvaproject.com) (an open-source healthcare data model built in dbt): its code from GitHub and its documentation website, with Azure OpenAI for embeddings and generation.
 
 ## Key Features
 
@@ -10,7 +10,8 @@ A production-ready Retrieval-Augmented Generation (RAG) system for intelligent d
 - **Source Attribution**: Clear citation of document sources
 
 ### Data Sources (Current Focus)
-- **Azure DevOps dbt project**
+- **The Tuva Project** (default): dbt code from GitHub plus the documentation website. See [Data Sources](#-data-sources).
+- **Azure DevOps dbt project** (disabled by default)
   - Uses `dbt_project.yml`, `target/manifest.json`, `/macros/`, and `/data/` from a single repository (e.g. `DBT-ANTHEM`).
   - DBT artifacts are parsed into separate documents (models, tests, macros, seeds) with rich metadata.
   - Path and file type filtering, batch processing, and incremental updates via an ingestion tracker.
@@ -107,7 +108,24 @@ python main.py --ingest --debug
 
 ## 📁 Data Sources
 
-### Azure DevOps (Primary Feature)
+### The Tuva Project (current default)
+
+Two sources in `config.yaml`, both public, no credentials needed:
+
+| Source type | What it loads | How |
+| --- | --- | --- |
+| `git_repo` | [tuva-health/tuva-core](https://github.com/tuva-health/tuva-core) at release `v1.0.0`: about 570 models, 570 tests and 235 macros across the core model and the data marts (CMS HCC, quality measures, CCSR, ...) | Clones the repo, runs `dbt deps` + `dbt parse` in `integration_tests/` to build `target/manifest.json` (no warehouse needed), then makes one document per model/test/macro: name, description, column descriptions, lineage, then the SQL |
+| `docs_site` | [thetuvaproject.com](https://thetuvaproject.com) (about 115 pages; `/archive/` is skipped) | Reads `sitemap.xml`, fetches each page with a 1-second pause, keeps only the `<article>` text |
+
+```bash
+pip install -e ".[tuva]"      # adds dbt-core + dbt-duckdb for `dbt parse`
+python main.py --ingest       # needs access to github.com, hub.getdbt.com, thetuvaproject.com
+python scripts/evaluate_retrieval.py   # hit rate@5 and MRR on eval/tuva_questions.yaml
+```
+
+Re-running `--ingest` only re-embeds documents whose text changed (tracked by a SHA-256 hash per document).
+
+### Azure DevOps (disabled in the default config)
 
 **Query your codebase with advanced intelligence:**
 
