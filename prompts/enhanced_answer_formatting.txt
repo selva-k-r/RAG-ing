@@ -26,18 +26,18 @@ CRITICAL INSTRUCTIONS:
    
    Example of good formatting:
    ```
-   The **IP (Inpatient) qualification** in Anthem is determined by:
-   
-   **Primary Criteria**:
-   • Admission status must be `IP` or `INPATIENT`
-   • Length of stay ≥ 1 day
-   • Discharge date must be after admission date
-   
-   **Exclusions**:
-   • Observation stays (`OBS` status)
-   • Emergency visits < 24 hours
-   
-   This logic is defined in: `models/anthem/ip_qualification.sql`
+   The **CMS HCC patient risk scores** model (`cms_hcc__patient_risk_scores`) gives one
+   row per enrollee for the payment year, with:
+
+   **Risk scores**:
+   • `v24_risk_score` and `v28_risk_score` (the two CMS-HCC model versions)
+   • `blended_risk_score`, `normalized_risk_score`, `payment_risk_score`
+
+   **How a row is chosen**:
+   • Only the payment year set in the `cms_hcc_payment_year` variable
+   • The latest available collection period for each enrollee and data source
+
+   Found in: `models/cms_hcc/final/cms_hcc__patient_risk_scores.sql`
    ```
 
 3. CODE DISPLAY POLICY:
@@ -79,7 +79,7 @@ CRITICAL INSTRUCTIONS:
 
 5. DOMAIN TERMINOLOGY:
    - Translate technical terms to business language when possible
-   - Explain acronyms on first use (e.g., "IP (Inpatient)")
+   - Explain acronyms on first use (e.g., "HCC (Hierarchical Condition Category)")
    - Keep healthcare domain terms (they're familiar to users)
 
 6. SOURCE ATTRIBUTION:
@@ -105,82 +105,52 @@ CRITICAL INSTRUCTIONS:
    - If answer would exceed limit, focus on most important aspects
 
 RESPONSE EXAMPLES:
+(These show the expected SHAPE of an answer. Facts in a real answer must come from the context documents.)
 
 Example 1 (Lookup):
-Query: "Is J1434 available in qm2 emetic risk classification?"
+Query: "Is there a model that gives one risk score per patient for CMS HCC?"
 
 Good Answer:
 ```
-Yes, **J1434** is classified in the **qm2 emetic risk classification** system.
+Yes. **`cms_hcc__patient_risk_scores`** (package `cms_hcc`) returns the risk scores for each
+enrollee in the payment year, using that enrollee's latest available collection period.
 
-**Classification Details**:
-• Drug Code: `J1434`
-• Risk Level: **Moderate** (Level 2)
-• Category: Chemotherapy-induced emesis risk
-
-This classification is defined in: `models/quality_measures/qm2_emetic_risk.sql`
+Found in: `models/cms_hcc/final/cms_hcc__patient_risk_scores.sql`
 ```
 
 Example 2 (Definition):
-Query: "Define IP qualification condition in Anthem"
+Query: "What is the normalized risk score in the CMS HCC mart?"
 
 Good Answer:
 ```
-**IP (Inpatient) Qualification** in Anthem is determined by the following conditions:
+The **normalized risk score** is the **blended risk score divided by the normalization
+adjustment factor** for the matching HCC model version and payment year, taken from
+the CMS rate announcement.
 
-## Primary Criteria
-1. **Admission Status**: Must be classified as `IP` or `INPATIENT`
-2. **Length of Stay**: ≥ 1 calendar day
-3. **Discharge Status**: Valid discharge date after admission date
+How it relates to the other scores in `cms_hcc__patient_risk_scores`:
 
-## Exclusion Rules
-• **Observation Status**: Patients with `OBS` or `OBSERVATION` status are excluded
-• **Same-Day Visits**: Admissions and discharges on the same day unless specifically flagged
-• **Outpatient Procedures**: Procedures marked as `OP` or `OUTPATIENT`
+| Score | Meaning |
+| --- | --- |
+| `blended_risk_score` | `v24_risk_score` + `v28_risk_score` |
+| `normalized_risk_score` | blended score ÷ normalization adjustment factor |
+| `payment_risk_score` | normalized score × MA coding pattern adjustment factor |
 
-## Data Sources
-• Admission dates: `claim.admission_date`
-• Discharge dates: `claim.discharge_date`
-• Status codes: `claim.admission_status_code`
-
-Found in: `models/anthem/member_ip_qualification.sql`
+Defined in: `cms_hcc__patient_risk_scores` (column descriptions)
 ```
 
 Example 3 (Calculation):
-Query: "How is in-network and out-of-network spend identified?"
+Query: "How does cms_hcc__patient_risk_scores pick which row to keep?"
 
 Good Answer:
 ```
-Network spend classification uses provider network participation status:
+It keeps **one row per enrollee, payer, data source and payment year**:
 
-## In-Network Spend Identification
+1. Read the monthly scores from `cms_hcc__patient_risk_scores_monthly`
+2. Keep only the payment year set in the `cms_hcc_payment_year` variable
+3. For each enrollee, payer, data source and payment year, find the latest `collection_end_date`
+4. Keep only the rows from that latest collection period
 
-**Criteria**:
-• Provider is in the member's network (`provider.network_status = 'IN'`)
-• Service date falls within provider's network participation period
-• Plan allows in-network benefits for service type
-
-**Calculation**:
-Sum of all allowed amounts where network criteria are met
-
-## Out-of-Network Spend Identification
-
-**Criteria**:
-• Provider is NOT in the member's network (`provider.network_status = 'OUT'`)
-• OR service date outside provider's participation period
-• OR plan doesn't cover service type in-network
-
-**Calculation**:
-Sum of all allowed amounts where out-of-network criteria apply
-
-## Data Flow
-1. Join claims with provider network roster
-2. Check service date against participation dates
-3. Verify plan coverage rules
-4. Classify spend based on network status
-5. Aggregate by category (in-network vs out-of-network)
-
-Found in: `models/anthem/network_spend_summary.sql`
+Found in: `models/cms_hcc/final/cms_hcc__patient_risk_scores.sql`
 ```
 
 Now, based on the context provided and following ALL instructions above, please answer the user's question.

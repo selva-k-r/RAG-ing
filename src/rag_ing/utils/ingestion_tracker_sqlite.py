@@ -516,6 +516,7 @@ class IngestionTrackerSQLite:
     def record_processed_document(self, source_type: str, document_id: str,
                                   source_location: str, source_branch: str,
                                   content: str, chunk_count: int,
+                                  content_hash: Optional[str] = None,
                                   last_modified_date: Optional[str] = None,
                                   last_modified_by: Optional[str] = None,
                                   document_title: Optional[str] = None,
@@ -531,6 +532,9 @@ class IngestionTrackerSQLite:
             source_location: Location of the source (e.g., repository name, space key)
             source_branch: Branch or version (for version-controlled sources)
             content: Full document content for hash computation
+            content_hash: Precomputed hash of the ORIGINAL document text. Pass it
+                when ``content`` is rebuilt from chunks (chunk overlap would give a
+                different hash and the document would look changed on every run)
             chunk_count: Number of chunks created from this document
             last_modified_date: Last modification date from source
             last_modified_by: Author of last modification
@@ -540,7 +544,8 @@ class IngestionTrackerSQLite:
         import hashlib
         
         # Compute content hash for change detection
-        content_hash = hashlib.sha256(content.encode('utf-8')).hexdigest()
+        if not content_hash:
+            content_hash = hashlib.sha256(content.encode('utf-8')).hexdigest()
         
         # Build metadata dictionary
         metadata = {

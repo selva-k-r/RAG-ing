@@ -377,7 +377,9 @@ class DBTArtifactParser:
             in self.manifest.get('sources', {}).items()
         ]
     
-    def extract_sql_documents(self, include_compiled: bool = True) -> List[Dict[str, Any]]:
+    def extract_sql_documents(self, include_compiled: bool = True,
+                              project_macros_only: bool = False,
+                              max_columns: int = 80) -> List[Dict[str, Any]]:
         """Extract all SQL code from manifest for embedding.
         
         Creates synthetic documents from manifest.json containing:
@@ -387,6 +389,9 @@ class DBTArtifactParser:
         
         Args:
             include_compiled: If True, prefer compiled_code over raw_code for models
+            project_macros_only: If True, keep only macros from packages that also
+                define models or tests (drops dbt core, adapter and utility macros)
+            max_columns: Max documented columns listed in each model summary
             
         Returns:
             List of documents ready for embedding, each with:
@@ -433,8 +438,18 @@ class DBTArtifactParser:
                 f"Schema: {node.get('schema', 'N/A')}"
             ]
             
+            if node.get('package_name'):
+                summary_parts.append(f"Package: {node['package_name']}")
+            
             if node.get('description'):
-                summary_parts.append(f"Description: {node['description']}")
+                summary_parts.append(f"Description: {node['description'].strip()}")
+            
+            column_lines = []
+            for col_name, col in list(node.get('columns', {}).items())[:max_columns]:
+                col_desc = (col.get('description') or '').strip().replace('\n', ' ')
+                column_lines.append(f"- {col_name}: {col_desc}" if col_desc else f"- {col_name}")
+            if column_lines:
+                summary_parts.append("Columns:\n" + "\n".join(column_lines))
             
             if metadata.get('upstream_models'):
                 summary_parts.append(f"Depends on models: {', '.join(metadata['upstream_models'][:5])}")
@@ -451,6 +466,7 @@ class DBTArtifactParser:
                     'dbt_type': 'model',
                     'dbt_unique_id': node_id,
                     'dbt_name': node.get('name'),
+                    'dbt_package': node.get('package_name', ''),
                     'dbt_description': node.get('description', ''),
                     'dbt_tags': node.get('tags', []),
                     'dbt_schema': node.get('schema'),
@@ -506,9 +522,15 @@ class DBTArtifactParser:
             })
         
         # 3. Extract Macros (macro_sql)
+        project_packages = {
+            n.get('package_name') for n in self.manifest.get('nodes', {}).values()
+            if n.get('resource_type') in ('model', 'test')
+        }
         for macro_id, macro in self.manifest.get('macros', {}).items():
             sql_code = macro.get('macro_sql')
             if not sql_code:
+                continue
+            if project_macros_only and macro.get('package_name') not in project_packages:
                 continue
             
             # Extract argument names

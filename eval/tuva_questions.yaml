@@ -1,0 +1,84 @@
+# Retrieval evaluation set for the Tuva Project sources.
+#
+# Each question lists the sources that SHOULD appear in the retrieved context.
+# A retrieved chunk counts as a hit if it matches ANY rule in `expected`:
+#   dbt_name:         exact dbt model/test/macro name    (from manifest.json)
+#   dbt_name_prefix:  dbt name starts with this text
+#   path:             docs page path on thetuvaproject.com (from sitemap.xml)
+#   file_path:        file path inside the git repo
+#
+# Model names were checked against the v1.0.0 manifest (dbt parse of
+# integration_tests). Docs paths were checked against the live site nav.
+# Add questions over time - 20 to 30 gives a usable baseline.
+
+questions:
+  - id: input-layer-tables
+    question: "What tables make up the Tuva input layer?"
+    expected:
+      - path: "/input-layer"
+      - dbt_name_prefix: "input_layer__"
+
+  - id: hcc-risk-score-model
+    question: "Which model gives the CMS HCC risk scores for each patient?"
+    expected:
+      - dbt_name: "cms_hcc__patient_risk_scores"
+      - path: "/data-marts/cms-hccs"
+
+  - id: hcc-normalized-score
+    question: "How is the normalized risk score calculated in the CMS HCC mart?"
+    expected:
+      - dbt_name: "cms_hcc__patient_risk_scores"
+      - dbt_name: "cms_hcc__patient_risk_scores_monthly"
+
+  - id: ed-classification
+    question: "Which models classify emergency department visits with the NYU algorithm?"
+    expected:
+      - dbt_name_prefix: "ed_classification__"
+      - path: "/data-marts/ed-classification"
+
+  - id: chronic-conditions-wide
+    question: "Where can I find chronic conditions per patient in wide format?"
+    expected:
+      - dbt_name: "cms_chronic_conditions__cms_chronic_conditions_wide"
+      - path: "/data-marts/chronic-conditions"
+
+  - id: claims-preprocessing
+    question: "What does claims preprocessing do before the core data model?"
+    expected:
+      - path: "/core-platform/claims-preprocessing"
+
+  - id: dbt-variables
+    question: "Which dbt variables turn claims and clinical data on or off?"
+    expected:
+      - file_path: "integration_tests/dbt_project.yml"
+      - path: "/dbt-variables"
+
+  - id: ccsr-condition-categories
+    question: "Which models group diagnoses into CCSR condition categories?"
+    expected:
+      - dbt_name: "ccsr__long_condition_category"
+      - dbt_name: "ccsr__wide_condition_category"
+      - path: "/data-marts/ccsr"
+
+  - id: core-medical-claim
+    question: "Which table holds medical claims in the core data model?"
+    expected:
+      - dbt_name: "core__medical_claim"
+      - path: "/core-data-model"
+
+  - id: member-months
+    question: "How does Tuva build member months from eligibility?"
+    expected:
+      - dbt_name: "core__member_month"
+
+  - id: quality-measures
+    question: "Which quality measures does the Tuva Project calculate?"
+    expected:
+      - path: "/data-marts/quality-measures"
+      - dbt_name_prefix: "quality_measures__"
+
+  - id: build-connector
+    question: "How do I build a connector to map my data into Tuva?"
+    expected:
+      - path: "/guides/building-a-connector"
+      - path: "/connectors/overview"
