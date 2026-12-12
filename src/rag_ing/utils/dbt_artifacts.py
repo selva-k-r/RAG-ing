@@ -33,7 +33,7 @@ class DBTArtifactParser:
         parser = DBTArtifactParser('./temp/dbt_samples')
         
         # Get complete model metadata
-        metadata = parser.get_model_metadata('model.anthem_dev.dim_billing_provider')
+        metadata = parser.get_model_metadata('model.my_project.dim_provider')
         
         # Detect DBT artifacts in file list
         artifacts_dir = parser.detect_dbt_artifacts(file_paths)
@@ -167,7 +167,7 @@ class DBTArtifactParser:
         """Get complete model metadata from all artifacts.
         
         Args:
-            model_name: Full model name (e.g., "model.anthem_dev.dim_billing_provider")
+            model_name: Full model name (e.g., "model.my_project.dim_provider")
                        or simple name (e.g., "dim_billing_provider")
             
         Returns:
@@ -322,12 +322,12 @@ class DBTArtifactParser:
             
         Example:
             files = [
-                '/repo/dbt_anthem/target/manifest.json',
-                '/repo/dbt_anthem/target/catalog.json',
-                '/repo/dbt_anthem/dbt_project.yml'
+                '/repo/my_dbt_project/target/manifest.json',
+                '/repo/my_dbt_project/target/catalog.json',
+                '/repo/my_dbt_project/dbt_project.yml'
             ]
             artifacts_dir = DBTArtifactParser.detect_dbt_artifacts(files)
-            # Returns: '/repo/dbt_anthem/target'
+            # Returns: '/repo/my_dbt_project/target'
         """
         required_files = ['manifest.json', 'dbt_project.yml']
         

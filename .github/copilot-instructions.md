@@ -452,8 +452,8 @@ RAG-ing/
 ├── prompts/              # LLM prompt templates (generic, strict grounding)
 │   ├── general.txt       # Default generic prompt (PRIMARY)
 │   ├── simple.txt        # Simple style
-│   ├── iconnect_concise.txt
-│   └── iconnect_enterprise.txt
+│   ├── concise.txt       # Concise style with visual elements
+│   └── enterprise.txt    # Detailed explanatory style
 ├── ui/                   # FastAPI web interface
 ├── tests/                # Unit tests
 ├── data/                 # Sample documents

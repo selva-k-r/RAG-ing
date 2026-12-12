@@ -28,9 +28,9 @@ class DBTLineageGraph:
         graph = DBTLineageGraph('./temp/dbt_samples/graph_summary.json')
         
         # Fast queries (0.01ms each)
-        upstream = graph.get_upstream('model.anthem_dev.dim_billing_provider')
-        downstream = graph.get_downstream('model.anthem_dev.stg_billing_provider')
-        stats = graph.get_lineage_stats('model.anthem_dev.dim_billing_provider')
+        upstream = graph.get_upstream('model.my_project.dim_provider')
+        downstream = graph.get_downstream('model.my_project.stg_provider')
+        stats = graph.get_lineage_stats('model.my_project.dim_provider')
     """
     
     def __init__(self, graph_summary_path: str):
@@ -124,7 +124,7 @@ class DBTLineageGraph:
         """Get node by name.
         
         Args:
-            model_name: Full model name (e.g., "model.anthem_dev.dim_billing_provider")
+            model_name: Full model name (e.g., "model.my_project.dim_provider")
             
         Returns:
             Dict with node data including id, name, type, succ
@@ -153,12 +153,12 @@ class DBTLineageGraph:
             
         Example:
             # Direct downstream only
-            downstream = graph.get_downstream('model.anthem_dev.stg_billing_provider')
-            # Returns: ['model.anthem_dev.dim_billing_provider', ...]
+            downstream = graph.get_downstream('model.my_project.stg_provider')
+            # Returns: ['model.my_project.dim_provider', ...]
             
             # All downstream models (recursive)
             all_downstream = graph.get_downstream(
-                'model.anthem_dev.stg_billing_provider',
+                'model.my_project.stg_provider',
                 recursive=True,
                 filter_type='model'
             )
@@ -202,12 +202,12 @@ class DBTLineageGraph:
             
         Example:
             # Direct upstream only
-            upstream = graph.get_upstream('model.anthem_dev.dim_billing_provider')
-            # Returns: ['model.anthem_dev.stg_billing_provider']
+            upstream = graph.get_upstream('model.my_project.dim_provider')
+            # Returns: ['model.my_project.stg_provider']
             
             # All upstream sources (recursive)
             sources = graph.get_upstream(
-                'model.anthem_dev.dim_billing_provider',
+                'model.my_project.dim_provider',
                 recursive=True,
                 filter_type='source'
             )
@@ -298,9 +298,9 @@ class DBTLineageGraph:
             - upstream_sources: Count of upstream sources only
             
         Example:
-            stats = graph.get_lineage_stats('model.anthem_dev.stg_billing_provider')
+            stats = graph.get_lineage_stats('model.my_project.stg_provider')
             # Returns: {
-            #   'name': 'model.anthem_dev.stg_billing_provider',
+            #   'name': 'model.my_project.stg_provider',
             #   'type': 'model',
             #   'direct_downstream': 6,
             #   'total_downstream': 12,

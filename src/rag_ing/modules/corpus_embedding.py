@@ -2,7 +2,7 @@
 
 Objective: Ingest documents from multiple sources, generate embeddings, and store them for retrieval.
 
-Implementation of requirements from Requirement.md:
+Implements:
 - YAML-Driven Ingestion Logic: Parse data_source.type (confluence/local_file)
 - Chunking Strategy: Use recursive or semantic splitter with configured size/overlap
 - Embedding Generation: Load PubMedBERT and convert chunks to vectors
@@ -36,7 +36,7 @@ logger = logging.getLogger(__name__)
 class CorpusEmbeddingModule:
     """Module for YAML-driven document ingestion and embedding generation.
     
-    Implements all requirements from Requirement.md Module 1:
+    Implements Module 1:
     - YAML-driven ingestion for confluence and local_file sources
     - Recursive and semantic chunking strategies
     - PubMedBERT embedding model loading
@@ -1168,7 +1168,7 @@ class CorpusEmbeddingModule:
         logger.info(f"Updated tracking file for {len(document_chunks_map)} documents")
     
     def validate_embeddings(self) -> bool:
-        """Validate vector dimensions and schema as required by Requirement.md.
+        """Validate vector dimensions and schema.
         
         Tests embedding generation and validates vector dimensions.
         This implements the specific requirement: "Validate vector dimensions and schema"

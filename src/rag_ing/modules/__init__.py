@@ -1,4 +1,4 @@
-"""Modular RAG PoC - Five core modules as specified in Requirement.md
+"""Modular RAG PoC - Five core modules
 
 Module 1: Corpus & Embedding Lifecycle - Document ingestion and embedding generation
 Module 2: Query Processing & Retrieval - Query processing and document retrieval  

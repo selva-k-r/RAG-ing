@@ -275,7 +275,7 @@ class LLMConfig(BaseModel):
     azure_api_version: str = Field(default="2024-02-15-preview", description="API version")
     azure_deployment_name: str = Field(default="gpt-5-nano", description="Azure deployment name")
     
-    prompt_template: str = Field(default="./prompts/oncology.txt")
+    prompt_template: str = Field(default="./prompts/general.txt")
     
     # NEW: Enhanced answer formatting
     answer_formatting_prompt: str = Field(

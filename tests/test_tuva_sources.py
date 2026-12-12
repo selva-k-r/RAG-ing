@@ -215,9 +215,9 @@ def test_process_dbt_artifacts_reads_source_key_and_seeds_dir():
 
 def test_process_dbt_artifacts_legacy_azure_defaults():
     docs = [
-        Document(page_content=json.dumps(tiny_manifest()), metadata={"file_path": "/dbt_anthem/target/manifest.json"}),
-        Document(page_content="name: x\n", metadata={"file_path": "/dbt_anthem/dbt_project.yml"}),
-        Document(page_content="a,b\n", metadata={"file_path": "/dbt_anthem/seeds/x.csv"}),  # not under /data/
+        Document(page_content=json.dumps(tiny_manifest()), metadata={"file_path": "/dbt_sample/target/manifest.json"}),
+        Document(page_content="name: x\n", metadata={"file_path": "/dbt_sample/dbt_project.yml"}),
+        Document(page_content="a,b\n", metadata={"file_path": "/dbt_sample/seeds/x.csv"}),  # not under /data/
     ]
     out = bare_module()._process_dbt_artifacts(docs)
     assert {d.metadata["source_type"] for d in out} == {"azure_devops"}

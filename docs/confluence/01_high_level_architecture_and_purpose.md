@@ -146,9 +146,9 @@ High-level steps:
 3. Module 1 (corpus embedding) reads enabled sources from settings and:
   - Streams files from Azure DevOps that match `include_paths` and `include_file_types`.
   - For dbt projects, collects:
-    - `/dbt_anthem/dbt_project.yml`
-    - `/dbt_anthem/target/manifest.json`
-    - Seed CSVs under `/dbt_anthem/data/`.
+    - `/my_dbt_project/dbt_project.yml`
+    - `/my_dbt_project/target/manifest.json`
+    - Seed CSVs under `/my_dbt_project/data/`.
   - Passes these into `_process_dbt_artifacts`, which uses `DBTArtifactParser` to create synthetic model/test/macro/seed documents with metadata such as `dbt_type`, `dbt_name`, `dbt_tags`, and lineage.
 4. The module then chunks all documents according to the configured strategy.
 5. Each chunk is embedded using Azure OpenAI and written to ChromaDB with its metadata.

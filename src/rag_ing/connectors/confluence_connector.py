@@ -1,6 +1,6 @@
 """Confluence connector for document ingestion.
 
-Implementation of Confluence integration as specified in Requirement.md:
+Implementation of Confluence integration:
 - Authenticate and fetch pages by space key and filter
 - Parse data_source.type: confluence
 """
