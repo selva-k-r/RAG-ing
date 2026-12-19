@@ -90,9 +90,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/selva-k-r/RAG-ing"
-Repository = "https://github.com/selva-k-r/RAG-ing"
-Issues = "https://github.com/selva-k-r/RAG-ing/issues"
+Homepage = "https://github.com/selva-k-r/AtlasHQ"
+Repository = "https://github.com/selva-k-r/AtlasHQ"
+Issues = "https://github.com/selva-k-r/AtlasHQ/issues"
 
 [project.scripts]
 rag-ing = "rag_ing.cli:main"

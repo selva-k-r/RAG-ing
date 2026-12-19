@@ -1,12 +1,12 @@
-# OrgMind
+# AtlasHQ
 
-**Ask your organization.** OrgMind is a chat assistant over an organization's knowledge: its code, the documentation about that code, its business documents and its delivery work. Answers come with the sources they were built from.
+**Ask your organization.** AtlasHQ is a chat assistant over an organization's knowledge: its code, the documentation about that code, its business documents and its delivery work. Answers come with the sources they were built from.
 
-> OrgMind was called RAG-ing. The Python package is still `rag_ing`; it will be renamed in a later milestone.
+> AtlasHQ was called RAG-ing. The Python package is still `rag_ing`; it will be renamed in a later milestone.
 
 ## Why
 
-In most data teams the answer to "where does this number come from?" is spread across a dbt repo, a docs site, a policy PDF and a ticket thread, and people end up asking the one senior engineer who knows. OrgMind puts those sources behind one chat window and shows its working.
+In most data teams the answer to "where does this number come from?" is spread across a dbt repo, a docs site, a policy PDF and a ticket thread, and people end up asking the one senior engineer who knows. AtlasHQ puts those sources behind one chat window and shows its working.
 
 ## What works today
 
@@ -23,7 +23,7 @@ No evaluation results are published yet. The first baseline run closes milestone
 
 ## Where it is going
 
-OrgMind is moving from one retrieval pipeline to a supervisor that routes each question to a domain agent. See [ADR-001](docs/adr/ADR-001-supervisor-and-domain-agents.md).
+AtlasHQ is moving from one retrieval pipeline to a supervisor that routes each question to a domain agent. See [ADR-001](docs/adr/ADR-001-supervisor-and-domain-agents.md).
 
 | Agent | Answers questions about | Status |
 | --- | --- | --- |

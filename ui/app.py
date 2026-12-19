@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
     global rag_system
     
     print("=" * 70)
-    print(" Starting OrgMind")
+    print(" Starting AtlasHQ")
     print("=" * 70)
     
     try:
@@ -119,7 +119,7 @@ async def lifespan(app: FastAPI):
 
 # Initialize FastAPI app with lifespan
 app = FastAPI(
-    title="OrgMind - Organization Knowledge Assistant",
+    title="AtlasHQ - Organization Knowledge Assistant",
     description="AI-Powered Search with Healthcare & Enterprise Integration",
     version="2.0.0",
     lifespan=lifespan

@@ -1,6 +1,6 @@
 # Source contract
 
-What each OrgMind agent reads, and the rules for adding a source. Sample organization: The Tuva Project.
+What each AtlasHQ agent reads, and the rules for adding a source. Sample organization: The Tuva Project.
 
 | Domain | Source | Type in `config.yaml` | Status | Notes |
 | --- | --- | --- | --- | --- |
