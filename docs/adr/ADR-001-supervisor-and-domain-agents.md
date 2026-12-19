@@ -5,7 +5,7 @@
 
 ## Context
 
-OrgMind started as one RAG pipeline: every question goes through the same retrieval over one vector index. That works for "what does this model do?" over code and docs. It does not fit the rest of what OrgMind is meant to answer:
+AtlasHQ started as one RAG pipeline: every question goes through the same retrieval over one vector index. That works for "what does this model do?" over code and docs. It does not fit the rest of what AtlasHQ is meant to answer:
 
 - Questions about **delivery** ("what is blocked?", "how many points did Team A finish?", "will we make the sprint?") are counts, durations and forecasts over structured records. Vector search returns similar text; it cannot add up story points.
 - **Business documents** (definitions, policies, program rules) need different chunking and citation than SQL models.
