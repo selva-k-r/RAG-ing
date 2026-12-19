@@ -523,7 +523,7 @@ class QueryRetrievalModule:
         """
         if self.query_expansion_engine:
             return self.query_expansion_engine.get_available_projects(self.vector_store)
-        return ['anthem', 'upmc', 'pophealth', 'general']
+        return ['general']
     
     def _get_keyword_results(self, query: str, k: int = 10) -> List[Document]:
         """Get keyword search results using BM25.
@@ -604,9 +604,6 @@ class QueryRetrievalModule:
             
             # Logic/calculation synonyms
             'logic': ['calculation', 'formula', 'methodology', 'rule', 'algorithm', 'computation'],
-            
-            # Organization names
-            'anthem': ['anthem blue cross', 'anthem bcbs', 'anthem insurance'],
             
             # Technical terms
             'table': ['dataset', 'data table', 'database table', 'relation'],

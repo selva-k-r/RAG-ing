@@ -119,3 +119,6 @@ MODEL_CONFIGURATION_CLEANUP_SUMMARY.md
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Cloned source repositories (git_repo sources)
+sources/

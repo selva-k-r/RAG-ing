@@ -338,7 +338,7 @@ class TestDBTIntegration:
         reason="Real DBT artifacts not available"
     )
     def test_real_artifacts(self):
-        """Test with real anthem_dev artifacts."""
+        """Test with a real dbt project's artifacts placed in ./temp/dbt_samples."""
         parser = DBTArtifactParser('./temp/dbt_samples')
         
         # Test loading
@@ -347,9 +347,9 @@ class TestDBTIntegration:
         
         # Test metadata retrieval
         summary = parser.get_artifact_summary()
-        assert summary['total_nodes'] > 100  # anthem_dev has 139+ models
+        assert summary['total_nodes'] > 100  # sanity floor for a real project
         
         # Test lineage
         if parser.graph:
             graph_summary = parser.graph.get_graph_summary()
-            assert graph_summary['total_nodes'] > 900  # anthem_dev has 967 nodes
+            assert graph_summary['total_nodes'] > 900  # sanity floor for a real project

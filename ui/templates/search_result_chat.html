@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>iConnect - Chat</title>
+    <title>OrgMind - Chat</title>
     <style>
         * {
             margin: 0;
@@ -526,7 +526,7 @@
                     <path d="M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M6,9H18V11H6M14,14H6V12H14M18,8H6V6H18"/>
                 </svg>
                 <div>
-                    <div class="header-title">iConnect Chat</div>
+                    <div class="header-title">OrgMind Chat</div>
                     <div class="header-subtitle">AI-Powered Conversational Search</div>
                 </div>
             </div>
@@ -630,7 +630,7 @@
             const messageIndex = messageCount - 1; // 0-based index for feedback
             
             const avatar = sender === 'user' ? '👤' : '🤖';
-            const senderName = sender === 'user' ? 'You' : 'iConnect AI';
+            const senderName = sender === 'user' ? 'You' : 'OrgMind';
             const time = new Date(timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
             
             let messageHTML = `

@@ -205,7 +205,7 @@ python debug_tools/02_check_data_sources.py
 ```
 [OK] Local file source: 3 files found
 [OK] Azure DevOps: Connected
-[OK] Repository accessible: dbt-pophealth
+[OK] Repository accessible: my-dbt-repo
     Files matching filter: 152
 ```
 

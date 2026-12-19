@@ -123,7 +123,7 @@ Output as JSON:
             
             # Default projects if none found in metadata
             if not projects:
-                projects = ['anthem', 'upmc', 'pophealth', 'general']
+                projects = ['general']
                 logger.warning("[!] No projects found in metadata, using defaults")
             
             logger.info(f"[OK] Available projects: {projects}")
@@ -131,7 +131,7 @@ Output as JSON:
             
         except Exception as e:
             logger.error(f"[X] Failed to extract projects from vector store: {e}")
-            return ['anthem', 'upmc', 'pophealth', 'general']
+            return ['general']
     
     async def expand_query_with_project(
         self,
@@ -156,7 +156,7 @@ Output as JSON:
         
         # Default projects if not provided
         if not available_projects:
-            available_projects = ['anthem', 'upmc', 'pophealth', 'general']
+            available_projects = ['general']
         
         # Format prompt
         prompt = self.prompt_template.format(

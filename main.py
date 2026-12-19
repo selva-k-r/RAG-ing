@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Main entry point for RAG-ing Modular PoC application.
 
-This application implements a 5-module oncology-focused RAG system as specified in Requirement.md:
+This application implements a 5-module document-grounded RAG system:
 - Module 1: Corpus & Embedding Lifecycle 
 - Module 2: Query Processing & Retrieval
 - Module 3: LLM Orchestration  

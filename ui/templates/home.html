@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>iConnect - AI-Powered Search</title>
+    <title>OrgMind - Ask your organization</title>
     <link rel="stylesheet" href="/static/css/progress.css?v=20251009">
     <link rel="stylesheet" href="/static/css/transformer.css?v=20251009">
     <style>
@@ -599,8 +599,8 @@
             <!-- Main Title -->
             <div class="header-section">
             <div class="title-container">
-                <div class="main-title" id="logoTitle" onclick="refreshToHome()" title="Click to refresh and return to home">iConnect</div>
-                <div class="subtitle">IntegraConnect AI-Powered Search</div>
+                <div class="main-title" id="logoTitle" onclick="refreshToHome()" title="Click to refresh and return to home">OrgMind</div>
+                <div class="subtitle">Ask your organization: code, docs and business knowledge</div>
                 </div>
             </div>
             
@@ -609,7 +609,7 @@
             <div class="search-section">
                 <div class="search-container">
                     <input type="text" class="search-input" id="searchInput" 
-                           placeholder="Search PopHealth models, documentation, or ask questions..." />
+                           placeholder="Ask about models, documentation or business rules..." />
                     <button class="search-btn" id="searchBtn">⌕</button>
                     </div>
                 </div>
@@ -679,7 +679,7 @@
                 
                 <div class="faq-item">
                     <div class="faq-question">
-                        Can you find what is the source of Anthem quality Measure?
+                        Which model gives the CMS HCC risk scores for each patient?
                     </div>
                     <div class="faq-answer">
                         Click to see detailed AI response with sources →
@@ -688,7 +688,7 @@
                 
                 <div class="faq-item">
                     <div class="faq-question">
-                        Can you help me setup my system for PopHealth Team?
+                        What tables make up the Tuva input layer?
                     </div>
                     <div class="faq-answer">
                         Click to see detailed AI response with sources →
@@ -824,7 +824,7 @@
         // Add search input placeholder animation
         let placeholderIndex = 0;
         const animatedPlaceholders = [
-            "Search PopHealth models, documentation, or ask questions...",
+            "Ask about models, documentation or business rules...",
             "Try: 'Show me DBT model dependencies'",
             "Try: 'What JIRA tickets are open?'",
             "Try: 'Find patient data documentation'",
